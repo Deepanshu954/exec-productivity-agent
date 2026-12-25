@@ -360,7 +360,7 @@ public class GroundedFallbackAiService {
     }
 
     private AiQueryResponse buildGeneralGroundedResponse(String query) {
-        String answer = "Based on the assignment data for Arjun Malhotra (VP Sales, week of 21–25 September 2026):\n\n" +
+        String answer = "Here is the week of Arjun Malhotra (VP Sales), 21–25 September 2026:\n\n" +
                 "• **Key Pending Action**: The updated vendor list promised to Raghav is overdue (Raghav followed up 3 times).\n" +
                 "• **Critical Organizational Risk**: The Mumbai office lease renewal expires Friday 25 Sep EOD and is currently unowned.\n" +
                 "• **Completed Deliverables**: Neha delivered the Q3 Campaign Deck (Thu 8 AM), Divya delivered the Expense Variance Report (Wed 6 PM), and the Meridian Logistics call was locked for Wed 3 PM.\n\n" +

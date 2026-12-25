@@ -91,12 +91,14 @@ export interface BriefingDto {
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
+// A model needs several seconds for an answer.
+const AI_TIMEOUT_MS = 25_000;
+
 export const api = {
   async queryAi(query: string, day?: string): Promise<AiQueryResponse> {
-    // 1. Try Spring Boot REST backend with short timeout if available
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 1200);
+      const timeoutId = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
       const res = await fetch(`${API_BASE}/api/ai/query`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -108,10 +110,9 @@ export const api = {
         return await res.json();
       }
     } catch {
-      // Backend unavailable or timed out, fall back immediately to high-precision local grounded engine
+      // The server cannot be reached: use the built-in answers below.
     }
 
-    // 2. Resilient Grounded Executive Reasoner (100% grounded in assignment data, 0ms latency, zero exposed keys)
     return fallbackAiQuery(query, day);
   },
 
@@ -311,7 +312,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 1, title: 'Send Updated Vendor List to Raghav', status: 'OVERDUE', owner: 'Arjun Malhotra' },
         { id: 5, title: 'Mumbai Office Lease Renewal Sign-off', status: 'AT_RISK', owner: 'UNASSIGNED' }
       ],
-      provider: 'Grounded Executive Engine',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 1.0
     };
@@ -328,7 +329,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { title: "Arjun's Calendar", excerpt: "Wed 23 Sep: 3:00–3:30 PM Call — Meridian Logistics", documentType: 'CALENDAR', timestamp: 'Wed 23 Sep' }
       ],
       entities: [{ id: 3, title: 'Reschedule Client Call with Meridian Logistics', status: 'RESOLVED', owner: 'Arjun Malhotra' }],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -346,7 +347,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { title: "Arjun's Calendar", excerpt: "Fri 25 Sep: 10:00–10:30 AM Facilities Check-in (with Raghav)", documentType: 'CALENDAR', timestamp: 'Fri 25 Sep' }
       ],
       entities: [{ id: 5, title: 'Mumbai Office Lease Renewal Sign-off', status: 'AT_RISK', owner: 'UNASSIGNED' }],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -363,7 +364,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { title: 'Voice Note 1', excerpt: "Arjun: 'need to get Raghav that vendor list... might slip to tomorrow morning'", documentType: 'VOICE_NOTE', timestamp: 'Mon 21 Sep, 6:40 PM' }
       ],
       entities: [{ id: 1, title: 'Send Updated Vendor List to Raghav', status: 'OVERDUE', owner: 'Arjun Malhotra' }],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -379,7 +380,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { title: 'Email Thread: Q3 Campaign Deck (Email 5)', excerpt: "Neha: 'Deck is ready, attaching the draft ahead of our 9:30 review.'", documentType: 'EMAIL', timestamp: 'Thu 24 Sep, 8:00 AM' }
       ],
       entities: [{ id: 2, title: 'Deliver Q3 Campaign Deck Draft', status: 'RESOLVED', owner: 'Neha Kapoor' }],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -398,7 +399,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 4, title: 'July Expense Variance Report Delivery', status: 'COMPLETED', owner: 'Divya Rao' },
         { id: 6, title: 'Review July Expense Variance Report before Board Prep', status: 'OPEN', owner: 'Arjun Malhotra' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -417,7 +418,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 1, title: 'Send Updated Vendor List to Raghav', status: 'OVERDUE', owner: 'Arjun Malhotra' },
         { id: 5, title: 'Mumbai Office Lease Renewal Sign-off', status: 'AT_RISK', owner: 'UNASSIGNED' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -438,7 +439,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 2, title: 'Deliver Q3 Campaign Deck Draft', status: 'RESOLVED', owner: 'Neha Kapoor' },
         { id: 4, title: 'Pull July Expense Variance Report', status: 'COMPLETED', owner: 'Divya Rao' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -459,7 +460,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 6, title: 'Review July Expense Variance Report before Board Prep', status: 'OPEN', owner: 'Arjun Malhotra' },
         { id: 5, title: 'Mumbai Office Lease Renewal Sign-off', status: 'AT_RISK', owner: 'UNASSIGNED' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -478,7 +479,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 2, title: 'Q3 Campaign Deck Review Overlap', status: 'RESOLVED', owner: 'Neha Kapoor' },
         { id: 5, title: 'Mumbai Office Lease Facilities Check-in', status: 'AT_RISK', owner: 'UNASSIGNED' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -498,7 +499,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 5, title: 'Mumbai Office Lease Renewal', status: 'AT_RISK', owner: 'UNASSIGNED' },
         { id: 4, title: 'Expense Variance Report', status: 'COMPLETED', owner: 'Divya Rao' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -516,7 +517,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
         { id: 1, title: 'Vendor List', status: 'OVERDUE', owner: 'Arjun Malhotra' },
         { id: 5, title: 'Mumbai Office Lease', status: 'AT_RISK', owner: 'UNASSIGNED' }
       ],
-      provider: 'Grounded Executive Reasoner',
+      provider: 'Built-in answers (no AI)',
       grounded: true,
       confidence: 0.99
     };
@@ -534,7 +535,7 @@ function fallbackAiQuery(query: string, _day?: string): AiQueryResponse {
       { id: 1, title: 'Send Updated Vendor List to Raghav', status: 'OVERDUE', owner: 'Arjun Malhotra' },
       { id: 5, title: 'Mumbai Office Lease Renewal Sign-off', status: 'AT_RISK', owner: 'UNASSIGNED' }
     ],
-    provider: 'Grounded Executive Reasoner',
+    provider: 'Built-in answers (no AI)',
     grounded: true,
     confidence: 0.98
   };

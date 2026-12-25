@@ -5,8 +5,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
+import java.time.Duration;
 import java.util.*;
 
 @Service
@@ -24,14 +26,18 @@ public class GroundedLlmAiService implements AiService {
     @Value("${ai.api.provider:auto}")
     private String provider;
 
-    @Value("${ai.model:gemini-2.0-flash}")
+    @Value("${ai.model:gemini-flash-latest}")
     private String modelName;
 
     public GroundedLlmAiService(AiGroundingContextBuilder contextBuilder,
                                 GroundedFallbackAiService fallbackService) {
         this.contextBuilder = contextBuilder;
         this.fallbackService = fallbackService;
-        this.restClient = RestClient.builder().build();
+
+        SimpleClientHttpRequestFactory requests = new SimpleClientHttpRequestFactory();
+        requests.setConnectTimeout(Duration.ofSeconds(3));
+        requests.setReadTimeout(Duration.ofSeconds(20));
+        this.restClient = RestClient.builder().requestFactory(requests).build();
     }
 
     @Override
@@ -39,7 +45,7 @@ public class GroundedLlmAiService implements AiService {
         if (apiKey == null || apiKey.trim().isEmpty()) {
             log.info("No external AI_API_KEY environment variable provided. Answering via Grounded Truth Engine.");
             AiQueryResponse resp = fallbackService.answer(request);
-            resp.setProvider("Grounded Executive Reasoner (Veridian Knowledge Base)");
+            resp.setProvider("Built-in answers (no AI)");
             return resp;
         }
 
@@ -55,13 +61,13 @@ public class GroundedLlmAiService implements AiService {
         } catch (Exception e) {
             log.warn("External AI call failed ({}), falling back to Grounded Truth Engine", e.getMessage());
             AiQueryResponse resp = fallbackService.answer(request);
-            resp.setProvider("Grounded Executive Reasoner (Fallback)");
+            resp.setProvider("Built-in answers (AI not reachable)");
             return resp;
         }
     }
 
     private AiQueryResponse callGemini(AiQueryRequest request, String systemPrompt, String key, String model) {
-        String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + key;
+        String url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent";
 
         Map<String, Object> body = Map.of(
             "system_instruction", Map.of(
@@ -79,6 +85,7 @@ public class GroundedLlmAiService implements AiService {
         @SuppressWarnings("unchecked")
         Map<String, Object> response = restClient.post()
                 .uri(url)
+                .header("x-goog-api-key", key) // in the address, the key would end up in log files
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body)
                 .retrieve()

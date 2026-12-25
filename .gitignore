@@ -27,3 +27,6 @@ target/
 backend/target/
 *.jar
 *.class
+
+# built from src/ by the Dockerfile
+backend/src/main/resources/static/

@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   RotateCcw
 } from 'lucide-react';
+import BoldText from './BoldText';
 import { api, type BriefingDto, type AiQueryResponse } from '../services/api';
 
 const weekDays = [
@@ -293,11 +294,11 @@ export default function DailyBriefingChat({ initialQuery }: { initialQuery?: str
                       return (
                         <div key={lIdx} className="flex items-start gap-1.5 my-0.5">
                           <span className="text-[var(--color-brand-light)] font-bold">•</span>
-                          <span>{line.substring(2)}</span>
+                          <span><BoldText text={line.substring(2)} /></span>
                         </div>
                       );
                     }
-                    return <p key={lIdx} className={lIdx > 0 ? 'mt-1.5' : ''}>{line}</p>;
+                    return <p key={lIdx} className={lIdx > 0 ? 'mt-1.5' : ''}><BoldText text={line} /></p>;
                   })}
                 </div>
 
@@ -350,7 +351,7 @@ export default function DailyBriefingChat({ initialQuery }: { initialQuery?: str
                 {/* Footer Info */}
                 {msg.sender === 'agent' && (
                   <div className="mt-2.5 pt-1.5 flex items-center justify-between text-[10px] text-[var(--color-text-3)] border-t border-[var(--color-border-primary)]/40">
-                    <span>{msg.response?.provider || 'Grounded Veridian Engine'}</span>
+                    <span>{msg.response?.provider || 'Built-in answers (no AI)'}</span>
                     <button
                       onClick={() => handleCopy(msg.id, msg.text)}
                       className="flex items-center gap-1 hover:text-white"
